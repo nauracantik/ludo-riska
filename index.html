@@ -1,0 +1,249 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { 
+  Play, 
+  Pause, 
+  SkipBack, 
+  SkipForward, 
+  Search, 
+  Home, 
+  Library, 
+  PlusSquare, 
+  Heart, 
+  Volume2, 
+  Repeat, 
+  Shuffle, 
+  ListMusic,
+  MoreHorizontal,
+  Clock,
+  User
+} from 'lucide-react';
+
+const App = () => {
+  // Data Lagu Dummy
+  const songs = [
+    { id: 1, title: "Midnight City", artist: "M83", album: "Hurry Up, We're Dreaming", duration: "4:03", cover: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=300&h=300&fit=crop" },
+    { id: 2, title: "Starboy", artist: "The Weeknd", album: "Starboy", duration: "3:50", cover: "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=300&h=300&fit=crop" },
+    { id: 3, title: "Blinding Lights", artist: "The Weeknd", album: "After Hours", duration: "3:20", cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=300&fit=crop" },
+    { id: 4, title: "Levitating", artist: "Dua Lipa", album: "Future Nostalgia", duration: "3:23", cover: "https://images.unsplash.com/photo-1459749411177-042180ce673c?w=300&h=300&fit=crop" },
+    { id: 5, title: "Heat Waves", artist: "Glass Animals", album: "Dreamland", duration: "3:58", cover: "https://images.unsplash.com/photo-1514525253344-7624feaf68d5?w=300&h=300&fit=crop" },
+  ];
+
+  const [currentSongIndex, setCurrentSongIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(30);
+  const [volume, setVolume] = useState(70);
+  const currentSong = songs[currentSongIndex];
+
+  // Handler untuk mengontrol pemutaran
+  const togglePlay = () => setIsPlaying(!isPlaying);
+  
+  const handleNext = () => {
+    setCurrentSongIndex((prev) => (prev + 1) % songs.length);
+  };
+
+  const handlePrev = () => {
+    setCurrentSongIndex((prev) => (prev - 1 + songs.length) % songs.length);
+  };
+
+  return (
+    <div className="flex h-screen bg-black text-gray-300 font-sans overflow-hidden">
+      
+      {/* Sidebar */}
+      <aside className="w-64 bg-black p-6 flex flex-col gap-y-6 hidden md:flex">
+        <div className="flex items-center gap-2 text-white mb-4">
+          <div className="bg-green-500 p-1 rounded-full">
+            <Play fill="black" size={24} className="text-black ml-1" />
+          </div>
+          <span className="text-2xl font-bold tracking-tight">Spotify</span>
+        </div>
+
+        <nav className="flex flex-col gap-y-4">
+          <div className="flex items-center gap-4 hover:text-white transition cursor-pointer font-semibold text-white">
+            <Home size={24} /> Beranda
+          </div>
+          <div className="flex items-center gap-4 hover:text-white transition cursor-pointer font-semibold">
+            <Search size={24} /> Cari
+          </div>
+          <div className="flex items-center gap-4 hover:text-white transition cursor-pointer font-semibold">
+            <Library size={24} /> Koleksi Kamu
+          </div>
+        </nav>
+
+        <div className="mt-8 flex flex-col gap-y-4">
+          <div className="flex items-center gap-4 hover:text-white transition cursor-pointer group">
+            <div className="bg-gray-400 group-hover:bg-white p-1 rounded-sm text-black transition">
+              <PlusSquare size={20} />
+            </div>
+            Buat Playlist
+          </div>
+          <div className="flex items-center gap-4 hover:text-white transition cursor-pointer group">
+            <div className="bg-gradient-to-br from-indigo-700 to-blue-300 p-1 rounded-sm text-white opacity-80 group-hover:opacity-100 transition">
+              <Heart size={20} fill="white" />
+            </div>
+            Lagu yang Disukai
+          </div>
+        </div>
+
+        <div className="h-[1px] bg-gray-800 my-2" />
+        
+        <div className="flex-1 overflow-y-auto text-sm space-y-3 opacity-80">
+          {['Chill Vibes', 'Gym Mix', 'Rock Classics', 'Top Hits 2024', 'Lofi Girl', 'Coding Focus'].map(playlist => (
+            <p key={playlist} className="hover:text-white cursor-pointer truncate">{playlist}</p>
+          ))}
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 bg-gradient-to-b from-zinc-800 to-black overflow-y-auto relative pb-24">
+        {/* Header */}
+        <header className="sticky top-0 z-10 p-4 flex justify-between items-center bg-transparent backdrop-blur-md">
+          <div className="flex gap-4">
+            <button className="bg-black/40 rounded-full p-1 opacity-50 cursor-not-allowed">
+              <SkipBack size={24} />
+            </button>
+            <button className="bg-black/40 rounded-full p-1 opacity-50 cursor-not-allowed">
+              <SkipForward size={24} />
+            </button>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="bg-white text-black font-bold px-4 py-2 rounded-full text-sm hover:scale-105 transition">
+              Upgrade
+            </button>
+            <button className="bg-black p-2 rounded-full border border-gray-700 hover:bg-zinc-800">
+              <User size={20} />
+            </button>
+          </div>
+        </header>
+
+        {/* Hero Section */}
+        <section className="p-8 flex items-end gap-6 h-64 bg-gradient-to-b from-blue-900/40 to-transparent">
+          <img src={currentSong.cover} alt="Cover" className="w-52 h-52 shadow-2xl rounded" />
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-bold uppercase">Playlist</span>
+            <h1 className="text-6xl md:text-8xl font-black text-white tracking-tighter">Mix Harian 1</h1>
+            <p className="text-sm text-gray-400 mt-2">Dibuat untuk Anda • 50 lagu, sekitar 2 jam 45 mnt</p>
+          </div>
+        </section>
+
+        {/* Song List */}
+        <div className="p-8">
+          <div className="flex items-center gap-6 mb-8">
+            <button 
+              onClick={togglePlay}
+              className="bg-green-500 p-4 rounded-full hover:scale-105 transition shadow-lg"
+            >
+              {isPlaying ? <Pause fill="black" className="text-black" /> : <Play fill="black" className="text-black" />}
+            </button>
+            <Heart size={32} className="text-gray-400 hover:text-white cursor-pointer" />
+            <MoreHorizontal size={32} className="text-gray-400 hover:text-white cursor-pointer" />
+          </div>
+
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="text-gray-400 text-xs border-b border-white/10 uppercase tracking-widest">
+                <th className="pb-3 w-12 text-center font-normal">#</th>
+                <th className="pb-3 font-normal">Judul</th>
+                <th className="pb-3 font-normal hidden md:table-cell">Album</th>
+                <th className="pb-3 font-normal text-right pr-8"><Clock size={16} className="inline" /></th>
+              </tr>
+            </thead>
+            <tbody className="before:block before:h-4">
+              {songs.map((song, index) => (
+                <tr 
+                  key={song.id} 
+                  onClick={() => setCurrentSongIndex(index)}
+                  className={`group hover:bg-white/10 rounded-md cursor-pointer transition ${currentSongIndex === index ? 'text-green-500' : 'text-gray-300'}`}
+                >
+                  <td className="py-3 text-center text-sm">
+                    {currentSongIndex === index && isPlaying ? (
+                      <div className="flex items-end justify-center gap-[2px] h-3">
+                         <div className="w-[3px] h-full bg-green-500 animate-pulse"></div>
+                         <div className="w-[3px] h-2/3 bg-green-500 animate-pulse delay-75"></div>
+                         <div className="w-[3px] h-full bg-green-500 animate-pulse delay-150"></div>
+                      </div>
+                    ) : index + 1}
+                  </td>
+                  <td className="py-2 flex items-center gap-4">
+                    <img src={song.cover} alt="" className="w-10 h-10 rounded" />
+                    <div>
+                      <div className={`font-medium ${currentSongIndex === index ? 'text-green-500' : 'text-white'}`}>
+                        {song.title}
+                      </div>
+                      <div className="text-xs text-gray-400 group-hover:text-white transition">{song.artist}</div>
+                    </div>
+                  </td>
+                  <td className="py-3 text-sm hidden md:table-cell opacity-70 group-hover:opacity-100">{song.album}</td>
+                  <td className="py-3 text-sm text-right pr-8 opacity-70 group-hover:opacity-100">{song.duration}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      {/* Bottom Player Bar */}
+      <footer className="fixed bottom-0 w-full bg-zinc-900/95 border-t border-white/5 px-4 h-24 flex items-center justify-between z-50 backdrop-blur-xl">
+        
+        {/* Left: Song Info */}
+        <div className="flex items-center gap-4 w-1/3">
+          <img src={currentSong.cover} alt="Now playing" className="w-14 h-14 rounded shadow-lg" />
+          <div className="hidden sm:block">
+            <h4 className="text-sm font-semibold text-white hover:underline cursor-pointer">{currentSong.title}</h4>
+            <p className="text-[11px] text-gray-400 hover:text-white hover:underline cursor-pointer">{currentSong.artist}</p>
+          </div>
+          <Heart size={18} className="text-green-500 ml-2" fill="currentColor" />
+        </div>
+
+        {/* Center: Controls */}
+        <div className="flex flex-col items-center max-w-[40%] w-full">
+          <div className="flex items-center gap-6 mb-2">
+            <Shuffle size={20} className="text-gray-400 hover:text-green-500 cursor-pointer" />
+            <SkipBack 
+              size={24} 
+              className="text-gray-300 hover:text-white cursor-pointer fill-current" 
+              onClick={handlePrev}
+            />
+            <button 
+              onClick={togglePlay}
+              className="bg-white text-black p-2 rounded-full hover:scale-105 transition"
+            >
+              {isPlaying ? <Pause size={24} fill="black" /> : <Play size={24} fill="black" className="ml-1" />}
+            </button>
+            <SkipForward 
+              size={24} 
+              className="text-gray-300 hover:text-white cursor-pointer fill-current" 
+              onClick={handleNext}
+            />
+            <Repeat size={20} className="text-gray-400 hover:text-green-500 cursor-pointer" />
+          </div>
+          <div className="flex items-center gap-2 w-full text-xs text-gray-400">
+            <span>0:45</span>
+            <div className="flex-1 h-1 bg-gray-600 rounded-full group cursor-pointer relative">
+              <div 
+                className="h-full bg-white group-hover:bg-green-500 rounded-full relative"
+                style={{ width: `${progress}%` }}
+              >
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full hidden group-hover:block shadow-md"></div>
+              </div>
+            </div>
+            <span>{currentSong.duration}</span>
+          </div>
+        </div>
+
+        {/* Right: Extra Controls */}
+        <div className="flex items-center justify-end gap-3 w-1/3">
+          <ListMusic size={20} className="text-gray-400 hover:text-white cursor-pointer" />
+          <Volume2 size={20} className="text-gray-400" />
+          <div className="w-24 h-1 bg-gray-600 rounded-full group cursor-pointer overflow-hidden">
+             <div 
+              className="h-full bg-white group-hover:bg-green-500 rounded-full"
+              style={{ width: `${volume}%` }}
+             ></div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
